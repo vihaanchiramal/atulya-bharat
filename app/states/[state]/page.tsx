@@ -18,7 +18,7 @@ export async function generateMetadata(
 export default async function StatePage({ params }: { params: Promise<Params> }) {
   const { state } = await params;
   const s = library().states.find(x => x.slug === state);
-  if (!s) return <div className="wrap entry"><h1>Not found</h1></div>;
+  if (!s) return <div className="wrap page"><h1>Not found</h1></div>;
 
   const byCollection = new Map<string, Placed[]>();
   for (const e of s.entries) {
@@ -28,18 +28,17 @@ export default async function StatePage({ params }: { params: Promise<Params> })
   }
 
   return (
-    <div className="wrap entry">
-      <div className="crumb"><a href="/states/">By state</a></div>
-      <h1>{s.name}</h1>
+    <div className="wrap page">
+      <div className="crumb"><a href="/a-z/">Index</a><span>·</span><a href="/states/">By state</a></div>
+      <h1 className="title">{s.name}</h1>
       <p className="summary">{s.entries.length} entries.</p>
       {[...byCollection.entries()].map(([title, list]) => (
         <div key={title}>
           <h2 className="sec">{title}</h2>
-          <div className="grid">
+          <div className="list">
             {list.map(e => (
-              <a className="card" key={e.collectionSlug + e.slug}
-                 href={`/${e.collectionSlug}/${e.slug}/`}>
-                <h3>{e.name}</h3>
+              <a key={e.collectionSlug + e.slug} href={`/${e.collectionSlug}/${e.slug}/`}>
+                <b>{e.name}</b>
               </a>
             ))}
           </div>
