@@ -1,23 +1,29 @@
-import { library, collection, entry } from "../../../lib/content.js";
+import type { Metadata } from "next";
+import { library, collection, entry, hasPicture } from "../../../lib/content";
 
-export function generateStaticParams() {
+type Params = { collection: string; entry: string };
+
+export function generateStaticParams(): Params[] {
   return library().collections.flatMap(c =>
     c.entries.map(e => ({ collection: c.slug, entry: e.slug })));
 }
 
-export async function generateMetadata({ params }) {
+export async function generateMetadata(
+  { params }: { params: Promise<Params> }
+): Promise<Metadata> {
   const p = await params;
   const e = entry(p.collection, p.entry);
   return e ? { title: e.name, description: e.summary } : { title: "Not found" };
 }
 
-export default async function EntryPage({ params }) {
+export default async function EntryPage({ params }: { params: Promise<Params> }) {
   const p = await params;
   const c = collection(p.collection);
   const e = entry(p.collection, p.entry);
-  if (!e) return <div className="wrap entry"><h1>Not found</h1></div>;
+  if (!c || !e) return <div className="wrap entry"><h1>Not found</h1></div>;
 
-  const img = e.image && e.image.status === "resolved" ? e.image : null;
+  // hasPicture narrows the union, so everything below it is known to exist.
+  const img = hasPicture(e.image) ? e.image : null;
 
   return (
     <div className="wrap narrow entry">
@@ -60,10 +66,10 @@ export default async function EntryPage({ params }) {
         <aside className="panel next">
           <b>Explore next</b>
           <p>{e.exploreNext}</p>
-          {!!(e.exploreNextLinks || []).length && (
+          {!!e.exploreNextLinks?.length && (
             <div className="chips">
               {e.exploreNextLinks.map(l => (
-                <a key={l.slug + l.collection} href={`/${l.collection}/${l.slug}/`}>{l.name}</a>
+                <a key={l.collection + l.slug} href={`/${l.collection}/${l.slug}/`}>{l.name}</a>
               ))}
             </div>
           )}
@@ -71,18 +77,18 @@ export default async function EntryPage({ params }) {
       )}
 
       <div className="refs">
-        {!!(e.knowMore || []).length && (
+        {!!e.knowMore?.length && (
           <>
             <h3>Know more</h3>
             <ul>{e.knowMore.map((l, i) => (
-              <li key={i}><a href={l.url} rel="noopener">{l.label}</a></li>))}</ul>
+              <li key={i}><a href={l.url} rel="noopener">{l.label ?? l.title ?? l.url}</a></li>))}</ul>
           </>
         )}
-        {!!(e.sources || []).length && (
+        {!!e.sources?.length && (
           <>
             <h3>Sources</h3>
             <ul>{e.sources.map((l, i) => (
-              <li key={i}><a href={l.url} rel="noopener">{l.title}</a></li>))}</ul>
+              <li key={i}><a href={l.url} rel="noopener">{l.title ?? l.label ?? l.url}</a></li>))}</ul>
           </>
         )}
       </div>

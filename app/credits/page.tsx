@@ -1,6 +1,7 @@
-import { library } from "../../lib/content.js";
+import type { Metadata } from "next";
+import { library, hasPicture } from "../../lib/content";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Picture credits",
   description: "Photographer, source and licence for every picture on this site.",
 };
@@ -13,8 +14,8 @@ export const metadata = {
 export default function Credits() {
   const L = library();
   const withPics = L.collections
-    .map(c => ({ c, list: c.entries.filter(e => e.image?.status === "resolved") }))
-    .filter(x => x.list.length);
+    .map(c => ({ c, list: c.entries.filter(e => hasPicture(e.image)) }))
+    .filter(x => x.list.length > 0);
   const total = withPics.reduce((n, x) => n + x.list.length, 0);
 
   return (
@@ -31,8 +32,9 @@ export default function Credits() {
         picture rather than a substitute.
       </p>
       <p>
-        If a picture here is wrongly credited or wrongly licensed, tell us and we will
-        correct it or take it down.
+        If a picture here is wrongly credited or wrongly licensed,{" "}
+        <a href="mailto:theprojectdesk14@gmail.com">tell us</a> and we will correct it or
+        take it down.
       </p>
 
       <div className="credits">
@@ -42,6 +44,7 @@ export default function Credits() {
             <ul>
               {list.map(e => {
                 const i = e.image;
+                if (!hasPicture(i)) return null;
                 return (
                   <li key={e.slug}>
                     <a href={`/${c.slug}/${e.slug}/`}>{e.name}</a>

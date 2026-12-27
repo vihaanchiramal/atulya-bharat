@@ -1,4 +1,6 @@
-export const metadata = {
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
   title: "Licence and reuse",
   description: "How the text and the pictures on this site may be reused.",
 };
@@ -43,8 +45,9 @@ export default function Licence() {
 
         <h2>Corrections</h2>
         <p>
-          If something here is wrong — a fact, a credit, a licence — tell us. We would rather
-          fix it than defend it.
+          If something here is wrong — a fact, a credit, a licence —{" "}
+          <a href="mailto:theprojectdesk14@gmail.com">tell us</a>. We would rather fix it
+          than defend it.
         </p>
       </div>
     </div>
