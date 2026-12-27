@@ -19,8 +19,8 @@ export default function Credits() {
   const total = withPics.reduce((n, x) => n + x.list.length, 0);
 
   return (
-    <div className="wrap entry">
-      <h1>Picture credits</h1>
+    <div className="wrap page">
+      <h1 className="title">Picture credits</h1>
       <p className="summary">
         Every photograph here comes from Wikimedia Commons under a licence that permits
         reuse. Each is listed with its title, the photographer, a link to the file and the

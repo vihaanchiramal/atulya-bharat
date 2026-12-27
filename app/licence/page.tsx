@@ -7,8 +7,8 @@ export const metadata: Metadata = {
 
 export default function Licence() {
   return (
-    <div className="wrap narrow entry">
-      <h1>Licence and reuse</h1>
+    <div className="wrap narrow page">
+      <h1 className="title">Licence and reuse</h1>
 
       <div className="body">
         <h2>The writing</h2>

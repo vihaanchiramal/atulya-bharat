@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { library, collection, entry, hasPicture } from "../../../lib/content";
+import { sectionMeta } from "../../../lib/sections";
 
 type Params = { collection: string; entry: string };
 
@@ -24,15 +25,21 @@ export default async function EntryPage({ params }: { params: Promise<Params> })
 
   // hasPicture narrows the union, so everything below it is known to exist.
   const img = hasPicture(e.image) ? e.image : null;
+  const m = sectionMeta(c.section);
 
   return (
-    <div className="wrap narrow entry">
+    <div className="wrap narrow page" data-pagefind-body
+         style={{ ["--accent" as string]: m.colour, ["--tint" as string]: m.tint }}>
       <div className="crumb">
-        <a href="/collections/">Collections</a> &middot; <a href={`/${c.slug}/`}>{c.title}</a>
+        <a href={`/browse/${c.sectionSlug}/`}>{m.menu}</a>
+        <span>·</span>
+        <a href={`/${c.slug}/`}>{c.title}</a>
       </div>
-      <h1>{e.name}</h1>
-      <div className="region">{e.region}</div>
-      <p className="summary">{e.summary}</p>
+      <h1 className="title" data-pagefind-weight="10">{e.name}</h1>
+      <div className="region"><i className="dot" />{e.region}</div>
+      <p className="summary" data-pagefind-weight="3">{e.summary}</p>
+      <span className="sr" data-pagefind-meta={`collection:${c.title}`} />
+      <span className="sr" data-pagefind-meta={`region:${e.region}`} />
 
       {/* An entry with no free picture shows none. No placeholder, no stand-in. */}
       {img && (

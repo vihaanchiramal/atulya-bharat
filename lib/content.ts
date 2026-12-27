@@ -35,7 +35,7 @@ export type MissingPicture = {
 
 export type Picture = ResolvedPicture | MissingPicture;
 
-export const hasPicture = (p: Picture | undefined): p is ResolvedPicture =>
+export const hasPicture = (p: Picture | null | undefined): p is ResolvedPicture =>
   !!p && p.status === "resolved";
 
 export type Link = { label?: string; title?: string; url: string };
@@ -156,3 +156,35 @@ export const collection = (slug: string): PlacedCollection | undefined =>
 
 export const entry = (colSlug: string, entrySlug: string): Placed | undefined =>
   collection(colSlug)?.entries.find(e => e.slug === entrySlug);
+
+/* ------------------------------------------------------------------ *
+ * Cover pictures.
+ *
+ * Collection tiles and section cards need a representative photograph.
+ * Rather than curating 41 of them by hand, take the widest picture in the
+ * collection: big images are usually the better-composed ones, and it is
+ * stable between builds because it depends only on the data.
+ * ------------------------------------------------------------------ */
+
+export function coverFor(entries: Placed[]): ResolvedPicture | null {
+  let best: ResolvedPicture | null = null;
+  for (const e of entries) {
+    const i = e.image;
+    if (!hasPicture(i)) continue;
+    if (!best || (i.width ?? 0) > (best.width ?? 0)) best = i;
+  }
+  return best;
+}
+
+/** Every entry, A to Z, ignoring a leading "The ". */
+export function alphabetical(): Placed[] {
+  const key = (e: Placed) =>
+    e.name.replace(/^(the|a|an)\s+/i, "").toLowerCase();
+  return [...library().entries].sort((a, b) => key(a).localeCompare(key(b)));
+}
+
+/** The first letter an entry files under; anything non-A-Z files under #. */
+export const letterOf = (e: Placed): string => {
+  const c = e.name.replace(/^(the|a|an)\s+/i, "").trim()[0]?.toUpperCase() ?? "#";
+  return /[A-Z]/.test(c) ? c : "#";
+};

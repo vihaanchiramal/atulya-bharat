@@ -1,15 +1,20 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import Logo from "../components/Logo";
+import Nav from "../components/Nav";
+import { library } from "../lib/content";
 
 export const metadata: Metadata = {
-  title: { default: "Atulya Bharat", template: "%s — Atulya Bharat" },
+  title: { default: "Atulya Bharat — a knowledge library of India", template: "%s — Atulya Bharat" },
   description:
-    "A knowledge library of India: 1,586 entries on its food, crafts, music, " +
-    "monuments, science and history, written to be read rather than skimmed.",
+    "1,586 entries on India's food, crafts, music, monuments, science and history, " +
+    "written to be read rather than skimmed, with sources attached.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+  const sections = library().sections.map(s => ({ number: s.number, slug: s.slug }));
+
   return (
     <html lang="en">
       <head>
@@ -23,21 +28,62 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <header className="masthead">
           <div className="wrap">
-            <a className="brand" href="/">Atulya <span>Bharat</span></a>
-            <nav className="nav">
-              <a href="/collections/">Collections</a>
-              <a href="/states/">By state</a>
-            </nav>
+            <a className="brand" href="/">
+              <Logo size={32} />
+              <span className="words">Atulya <em>Bharat</em></span>
+            </a>
+            <span className="spacer" />
+            <Nav sections={sections} />
           </div>
         </header>
+
         <main>{children}</main>
+
         <footer className="site">
           <div className="wrap">
-            <span>Atulya Bharat</span>
-            <a href="/credits/">Picture credits</a>
-            <a href="/licence/">Licence &amp; reuse</a>
-            <a href="mailto:theprojectdesk14@gmail.com">Contact</a>
-            <span>Text CC BY-SA 4.0 &middot; pictures under their own licences</span>
+            <div className="cols">
+              <div>
+                <h4>Atulya Bharat</h4>
+                <p className="about">
+                  A knowledge library of India — 1,586 entries on what it eats, weaves,
+                  builds, sings and remembers. Written to be read, sourced, and honest
+                  about what is not known.
+                </p>
+              </div>
+              <div>
+                <h4>Browse</h4>
+                <ul>
+                  <li><a href="/collections/">All collections</a></li>
+                  <li><a href="/a-z/">A to Z</a></li>
+                  <li><a href="/states/">By state</a></li>
+                  <li><a href="/search/">Search</a></li>
+                </ul>
+              </div>
+              <div>
+                <h4>About</h4>
+                <ul>
+                  <li><a href="/about/">About this library</a></li>
+                  <li><a href="/credits/">Picture credits</a></li>
+                  <li><a href="/licence/">Licence &amp; reuse</a></li>
+                </ul>
+              </div>
+              <div>
+                <h4>Contact us</h4>
+                <ul>
+                  <li><a href="mailto:theprojectdesk14@gmail.com">theprojectdesk14@gmail.com</a></li>
+                  <li style={{ color: "var(--muted)", fontSize: 13.5 }}>
+                    Corrections welcome — a wrong fact or a wrong credit, tell us and we
+                    will fix it.
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div className="legal">
+              <span>Text licensed CC BY-SA 4.0.</span>
+              <span>Pictures remain under their own licences.</span>
+              {/* Editor sign-in lands here when the Firebase side is built. */}
+              <span className="loginslot"><button disabled title="Not yet available">Log in</button></span>
+            </div>
           </div>
         </footer>
       </body>
