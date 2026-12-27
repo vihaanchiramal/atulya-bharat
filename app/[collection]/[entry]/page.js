@@ -1,0 +1,91 @@
+import { library, collection, entry } from "../../../lib/content.js";
+
+export function generateStaticParams() {
+  return library().collections.flatMap(c =>
+    c.entries.map(e => ({ collection: c.slug, entry: e.slug })));
+}
+
+export async function generateMetadata({ params }) {
+  const p = await params;
+  const e = entry(p.collection, p.entry);
+  return e ? { title: e.name, description: e.summary } : { title: "Not found" };
+}
+
+export default async function EntryPage({ params }) {
+  const p = await params;
+  const c = collection(p.collection);
+  const e = entry(p.collection, p.entry);
+  if (!e) return <div className="wrap entry"><h1>Not found</h1></div>;
+
+  const img = e.image && e.image.status === "resolved" ? e.image : null;
+
+  return (
+    <div className="wrap narrow entry">
+      <div className="crumb">
+        <a href="/collections/">Collections</a> &middot; <a href={`/${c.slug}/`}>{c.title}</a>
+      </div>
+      <h1>{e.name}</h1>
+      <div className="region">{e.region}</div>
+      <p className="summary">{e.summary}</p>
+
+      {/* An entry with no free picture shows none. No placeholder, no stand-in. */}
+      {img && (
+        <figure className="lead">
+          <img src={img.url} alt="" loading="lazy" />
+          <figcaption>
+            <a href={img.sourceUrl} rel="noopener">{img.title}</a>
+            {img.author && img.author !== "Unknown" ? ` by ${img.author}` : ""}
+            {img.licenceUrl
+              ? <> &middot; <a href={img.licenceUrl} rel="license noopener">{img.licence}</a></>
+              : ` · ${img.licence}`}
+            {" "}&middot; via Wikimedia Commons
+          </figcaption>
+        </figure>
+      )}
+
+      <div className="body">
+        {e.sections.map((s, i) => (
+          <section key={i}>
+            <h2>{s.heading}</h2>
+            <p>{s.text}</p>
+          </section>
+        ))}
+      </div>
+
+      {e.didYouKnow && (
+        <aside className="panel"><b>Did you know</b><p>{e.didYouKnow}</p></aside>
+      )}
+
+      {e.exploreNext && (
+        <aside className="panel next">
+          <b>Explore next</b>
+          <p>{e.exploreNext}</p>
+          {!!(e.exploreNextLinks || []).length && (
+            <div className="chips">
+              {e.exploreNextLinks.map(l => (
+                <a key={l.slug + l.collection} href={`/${l.collection}/${l.slug}/`}>{l.name}</a>
+              ))}
+            </div>
+          )}
+        </aside>
+      )}
+
+      <div className="refs">
+        {!!(e.knowMore || []).length && (
+          <>
+            <h3>Know more</h3>
+            <ul>{e.knowMore.map((l, i) => (
+              <li key={i}><a href={l.url} rel="noopener">{l.label}</a></li>))}</ul>
+          </>
+        )}
+        {!!(e.sources || []).length && (
+          <>
+            <h3>Sources</h3>
+            <ul>{e.sources.map((l, i) => (
+              <li key={i}><a href={l.url} rel="noopener">{l.title}</a></li>))}</ul>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
